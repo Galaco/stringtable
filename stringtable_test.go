@@ -30,6 +30,23 @@ func TestStringTable_AddOrFindString(t *testing.T) {
 	if r := table.AddOrFindString("newstring"); r != 4 {
 		t.Errorf("Failed to add new string. Expected: 4, actual: %d", r)
 	}
+
+	if r := table.AddOrFindString("NewString"); r != 4 {
+		t.Errorf("Failed to find added string. Expected: 4, actual: %d", r)
+	}
+}
+
+func TestStringTable_AddOrFindString_Empty(t *testing.T) {
+	table := NewFromExistingStringTableData("\x00foo\x00", []int32{0, 1})
+	if r := table.AddOrFindString(""); r != 0 {
+		t.Errorf("Failed to find empty string. Expected: 0, actual: %d", r)
+	}
+
+	table = New()
+	table.AddString("foo")
+	if r := table.AddOrFindString(""); r != 1 {
+		t.Errorf("Failed to add empty string. Expected: 1, actual: %d", r)
+	}
 }
 
 func TestStringTable_AddString(t *testing.T) {

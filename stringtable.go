@@ -64,7 +64,7 @@ func (table *StringTable) AddString(s string) int {
 func (table *StringTable) AddOrFindString(s string) int {
 	for i := 0; i < len(table.lookupTable); i++ {
 		end := strings.Index(table.data[table.lookupTable[i]:], stringTableNullTerminator)
-		if end > 0 {
+		if end != -1 {
 			if strings.EqualFold(s, table.data[table.lookupTable[i]:int(table.lookupTable[i])+end]) {
 				return i
 			}
