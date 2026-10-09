@@ -2,6 +2,7 @@ package stringtable
 
 import (
 	"errors"
+	"slices"
 	"strings"
 )
 
@@ -88,7 +89,7 @@ func NewFromExistingStringTableData(stringdata string, lookupTable []int32) *Str
 	return &StringTable{
 		data: stringdata,
 		// Copy so that adding strings never writes to the caller's slice
-		lookupTable: append([]int32(nil), lookupTable...),
+		lookupTable: slices.Clone(lookupTable),
 	}
 }
 
