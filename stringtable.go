@@ -126,16 +126,22 @@ func (table *Table) LookupTable() []int32 {
 	return slices.Clone(table.lookupTable)
 }
 
-// NewFromExistingStringTableData creates a stringtable from existing stringtable data.
-// stringdata is a single null-terminator separated string.
-// lookupTable is a slice of indexes to the start of each string in the stringdata
-// string.
-func NewFromExistingStringTableData(stringdata string, lookupTable []int32) *Table {
+// FromData creates a Table from existing stringtable data.
+// data is a single null-terminator separated string.
+// lookupTable is a slice of indexes to the start of each string in data.
+func FromData(data string, lookupTable []int32) *Table {
 	return &Table{
-		data: stringdata,
+		data: data,
 		// Copy so that adding strings never writes to the caller's slice
 		lookupTable: slices.Clone(lookupTable),
 	}
+}
+
+// NewFromExistingStringTableData creates a Table from existing stringtable data.
+//
+// Deprecated: Use FromData.
+func NewFromExistingStringTableData(stringdata string, lookupTable []int32) *Table {
+	return FromData(stringdata, lookupTable)
 }
 
 // New creates a new, empty Table

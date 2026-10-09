@@ -16,15 +16,15 @@ var texDataData = []int32{
 
 func TestNewTable(t *testing.T) {
 	expected := Table{}
-	actual := *NewFromExistingStringTableData(texDataString, texDataData)
+	actual := *FromData(texDataString, texDataData)
 	if reflect.TypeOf(actual) != reflect.TypeOf(expected) {
 		t.Errorf("Unexpected type. Expected: %s, actual: %s", reflect.TypeOf(expected), reflect.TypeOf(actual))
 	}
 }
 
-func TestNewFromExistingStringTableData_CopiesLookupTable(t *testing.T) {
+func TestFromData_CopiesLookupTable(t *testing.T) {
 	lookupTable := make([]int32, 1, 2)
-	table := NewFromExistingStringTableData("foo\x00", lookupTable)
+	table := FromData("foo\x00", lookupTable)
 	table.AddString("bar")
 	if r := lookupTable[:2][1]; r != 0 {
 		t.Errorf("Caller's lookup table was modified. Expected: 0, actual: %d", r)
@@ -32,7 +32,7 @@ func TestNewFromExistingStringTableData_CopiesLookupTable(t *testing.T) {
 }
 
 func TestTable_AddOrFindString(t *testing.T) {
-	table := NewFromExistingStringTableData(texDataString, texDataData)
+	table := FromData(texDataString, texDataData)
 	if r := table.AddOrFindString("baz"); r != 2 {
 		t.Errorf("Failed to find string. Expected: 2, actual: %d", r)
 	}
@@ -47,7 +47,7 @@ func TestTable_AddOrFindString(t *testing.T) {
 }
 
 func TestTable_AddOrFindString_Empty(t *testing.T) {
-	table := NewFromExistingStringTableData("\x00foo\x00", []int32{0, 1})
+	table := FromData("\x00foo\x00", []int32{0, 1})
 	if r := table.AddOrFindString(""); r != 0 {
 		t.Errorf("Failed to find empty string. Expected: 0, actual: %d", r)
 	}
@@ -62,8 +62,8 @@ func TestTable_AddOrFindString_Empty(t *testing.T) {
 func TestTable_AddString(t *testing.T) {
 	tables := map[string]*Table{
 		"new":                  New(),
-		"unterminated data":    NewFromExistingStringTableData(texDataString, texDataData),
-		"null terminated data": NewFromExistingStringTableData(texDataString+"\x00", texDataData),
+		"unterminated data":    FromData(texDataString, texDataData),
+		"null terminated data": FromData(texDataString+"\x00", texDataData),
 	}
 	for name, table := range tables {
 		t.Run(name, func(t *testing.T) {
@@ -85,7 +85,7 @@ func TestTable_AddString(t *testing.T) {
 }
 
 func TestTable_FindString(t *testing.T) {
-	table := NewFromExistingStringTableData(texDataString, texDataData)
+	table := FromData(texDataString, texDataData)
 	if r, _ := table.FindString(0); r != "foo" {
 		t.Errorf("Failed to get string. Expected: foo, actual: %s", r)
 	}
@@ -103,7 +103,7 @@ func TestTable_FindString(t *testing.T) {
 
 func TestTable_CorruptedLookupTable(t *testing.T) {
 	for _, offset := range []int32{-1, 4, 99} {
-		table := NewFromExistingStringTableData("foo\x00", []int32{offset})
+		table := FromData("foo\x00", []int32{offset})
 		if r, err := table.FindString(0); r != "" || !errors.Is(err, ErrCorruptedStringTableData) {
 			t.Errorf("Expected corrupted data error for offset %d. Actual: %q, err: %v", offset, r, err)
 		}
@@ -118,7 +118,7 @@ func TestTable_Len(t *testing.T) {
 		t.Errorf("Unexpected length. Expected: 0, actual: %d", r)
 	}
 
-	table := NewFromExistingStringTableData(texDataString, texDataData)
+	table := FromData(texDataString, texDataData)
 	if r := table.Len(); r != 4 {
 		t.Errorf("Unexpected length. Expected: 4, actual: %d", r)
 	}
@@ -130,7 +130,7 @@ func TestTable_Len(t *testing.T) {
 }
 
 func TestTable_All(t *testing.T) {
-	table := NewFromExistingStringTableData(texDataString, []int32{0, 99, 8})
+	table := FromData(texDataString, []int32{0, 99, 8})
 	var ids []int
 	var strs []string
 	for id, s := range table.All() {
@@ -150,10 +150,10 @@ func TestTable_All(t *testing.T) {
 }
 
 func TestTable_DataAndLookupTable(t *testing.T) {
-	table := NewFromExistingStringTableData(texDataString, texDataData)
+	table := FromData(texDataString, texDataData)
 	table.AddString("newstring")
 
-	rebuilt := NewFromExistingStringTableData(table.Data(), table.LookupTable())
+	rebuilt := FromData(table.Data(), table.LookupTable())
 	for id, s := range table.All() {
 		if r, err := rebuilt.FindString(id); err != nil || r != s {
 			t.Errorf("Failed to get rebuilt string. Expected: %q, actual: %q, err: %v", s, r, err)

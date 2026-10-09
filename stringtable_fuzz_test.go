@@ -12,7 +12,7 @@ func FuzzTable(f *testing.F) {
 		if strings.Contains(s, stringTableNullTerminator) {
 			t.Skip()
 		}
-		table := NewFromExistingStringTableData(data, []int32{offset1, offset2})
+		table := FromData(data, []int32{offset1, offset2})
 		_, _ = table.FindString(0)
 		_, _ = table.FindString(1)
 		id := table.AddOrFindString(s)
