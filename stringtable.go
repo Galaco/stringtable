@@ -48,10 +48,12 @@ func (table *StringTable) FindString(stringID int) (string, error) {
 // AddString adds a new string to the table and returns
 // its lookup index
 func (table *StringTable) AddString(s string) int {
-	// @TODO validate this
-	// this may be invalid
-	table.data += stringTableNullTerminator + s
+	// Existing data may not terminate its final string
+	if len(table.data) > 0 && !strings.HasSuffix(table.data, stringTableNullTerminator) {
+		table.data += stringTableNullTerminator
+	}
 	outOffset := len(table.data)
+	table.data += s + stringTableNullTerminator
 	table.lookupTable = append(table.lookupTable, int32(outOffset))
 
 	return len(table.lookupTable) - 1

@@ -32,6 +32,31 @@ func TestStringTable_AddOrFindString(t *testing.T) {
 	}
 }
 
+func TestStringTable_AddString(t *testing.T) {
+	tables := map[string]*StringTable{
+		"new":                  New(),
+		"unterminated data":    NewFromExistingStringTableData(texDataString, texDataData),
+		"null terminated data": NewFromExistingStringTableData(texDataString+"\x00", texDataData),
+	}
+	for name, table := range tables {
+		t.Run(name, func(t *testing.T) {
+			before, beforeErr := table.FindString(0)
+			ids := map[string]int{}
+			for _, s := range []string{"foo", "", "bar"} {
+				ids[s] = table.AddString(s)
+			}
+			for s, id := range ids {
+				if r, err := table.FindString(id); err != nil || r != s {
+					t.Errorf("Failed to get added string. Expected: %q, actual: %q, err: %v", s, r, err)
+				}
+			}
+			if after, _ := table.FindString(0); beforeErr == nil && after != before {
+				t.Errorf("Existing string changed. Expected: %q, actual: %q", before, after)
+			}
+		})
+	}
+}
+
 func TestStringTable_FindString(t *testing.T) {
 	table := NewFromExistingStringTableData(texDataString, texDataData)
 	if r, _ := table.FindString(0); r != "foo" {
