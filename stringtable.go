@@ -35,14 +35,21 @@ func (table *StringTable) FindString(stringID int) (string, error) {
 	if stringID >= len(table.lookupTable) || stringID < 0 {
 		return "", ErrorStringIdOutOfBounds
 	}
-	if table.lookupTable[stringID] >= int32(len(table.data)) {
+	return table.stringAt(stringID)
+}
+
+// stringAt returns the string referenced by a lookup table entry, or an
+// error if the entry points outside of the string data
+func (table *StringTable) stringAt(stringID int) (string, error) {
+	offset := int(table.lookupTable[stringID])
+	if offset < 0 || offset >= len(table.data) {
 		return "", ErrorCorruptedStringTableData
 	}
-	end := strings.Index(table.data[table.lookupTable[stringID]:], stringTableNullTerminator)
-	if end == -1 {
-		return table.data[table.lookupTable[stringID]:], nil
+	s := table.data[offset:]
+	if end := strings.Index(s, stringTableNullTerminator); end != -1 {
+		s = s[:end]
 	}
-	return strings.Split(table.data[table.lookupTable[stringID]:], stringTableNullTerminator)[0], nil
+	return s, nil
 }
 
 // AddString adds a new string to the table and returns
@@ -63,15 +70,12 @@ func (table *StringTable) AddString(s string) int {
 // Returns the stringID of the newly added string, or the existing one if found
 func (table *StringTable) AddOrFindString(s string) int {
 	for i := 0; i < len(table.lookupTable); i++ {
-		end := strings.Index(table.data[table.lookupTable[i]:], stringTableNullTerminator)
-		if end != -1 {
-			if strings.EqualFold(s, table.data[table.lookupTable[i]:int(table.lookupTable[i])+end]) {
-				return i
-			}
-		} else {
-			if strings.EqualFold(s, table.data[table.lookupTable[i]:]) {
-				return i
-			}
+		existing, err := table.stringAt(i)
+		if err != nil {
+			continue
+		}
+		if strings.EqualFold(s, existing) {
+			return i
 		}
 	}
 

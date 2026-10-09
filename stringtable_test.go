@@ -1,6 +1,7 @@
 package stringtable
 
 import (
+	"errors"
 	"reflect"
 	"testing"
 )
@@ -84,7 +85,21 @@ func TestStringTable_FindString(t *testing.T) {
 		t.Errorf("Failed to get string. Expected: bat, actual: %s", r)
 	}
 
-	if r, _ := table.FindString(999); r != "" {
-		t.Errorf("Failed to get string. Expected: '', actual: %s", r)
+	for _, id := range []int{999, -1} {
+		if r, err := table.FindString(id); r != "" || !errors.Is(err, ErrorStringIdOutOfBounds) {
+			t.Errorf("Expected out of bounds error for id %d. Actual: %q, err: %v", id, r, err)
+		}
+	}
+}
+
+func TestStringTable_CorruptedLookupTable(t *testing.T) {
+	for _, offset := range []int32{-1, 4, 99} {
+		table := NewFromExistingStringTableData("foo\x00", []int32{offset})
+		if r, err := table.FindString(0); r != "" || !errors.Is(err, ErrorCorruptedStringTableData) {
+			t.Errorf("Expected corrupted data error for offset %d. Actual: %q, err: %v", offset, r, err)
+		}
+		if r := table.AddOrFindString("foo"); r != 1 {
+			t.Errorf("Failed to add string past corrupted entry. Expected: 1, actual: %d", r)
+		}
 	}
 }
