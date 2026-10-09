@@ -1,8 +1,5 @@
-[![GoDoc](https://godoc.org/github.com/galaco/stringtable?status.svg)](https://godoc.org/github.com/galaco/stringtable)
-[![Go report card](https://goreportcard.com/badge/github.com/galaco/stringtable)](hhttps://goreportcard.com/report/github.com/galaco/stringtable)
-[![GolangCI](https://golangci.com/badges/github.com/galaco/stringtable.svg)](https://golangci.com/r/github.com/galaco/stringtable)
-[![codecov](https://codecov.io/gh/galaco/stringtable/branch/master/graph/badge.svg)](https://codecov.io/gh/galaco/stringtable)
-[![CircleCI](https://circleci.com/gh/galaco/stringtable.svg?style=svg)](https://circleci.com/gh/galaco/stringtable)
+[![Go Reference](https://pkg.go.dev/badge/github.com/galaco/stringtable.svg)](https://pkg.go.dev/github.com/galaco/stringtable)
+[![Go report card](https://goreportcard.com/badge/github.com/galaco/stringtable)](https://goreportcard.com/report/github.com/galaco/stringtable)
 
 # Stringtable
 
@@ -37,3 +34,19 @@ func main() {
         panic("returned string doesnt match stored")
     }
 }
+```
+
+Tables can also be loaded from, and written back to, BSP lump data:
+
+```go
+table := stringtable.FromData(texDataStringData, texDataStringTable)
+
+// Matching is case-insensitive, as in VBSP
+id := table.AddOrFindString("tools/toolsnodraw")
+
+for id, s := range table.All() {
+    fmt.Println(id, s)
+}
+
+texDataStringData, texDataStringTable = table.Data(), table.LookupTable()
+```
