@@ -112,3 +112,19 @@ func TestStringTable_CorruptedLookupTable(t *testing.T) {
 		}
 	}
 }
+
+func TestStringTable_Len(t *testing.T) {
+	if r := New().Len(); r != 0 {
+		t.Errorf("Unexpected length. Expected: 0, actual: %d", r)
+	}
+
+	table := NewFromExistingStringTableData(texDataString, texDataData)
+	if r := table.Len(); r != 4 {
+		t.Errorf("Unexpected length. Expected: 4, actual: %d", r)
+	}
+
+	table.AddString("newstring")
+	if r := table.Len(); r != 5 {
+		t.Errorf("Unexpected length. Expected: 5, actual: %d", r)
+	}
+}

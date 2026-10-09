@@ -81,6 +81,11 @@ func (table *StringTable) AddOrFindString(s string) int {
 	return table.AddString(s)
 }
 
+// Len returns the number of strings in the table
+func (table *StringTable) Len() int {
+	return len(table.lookupTable)
+}
+
 // NewFromExistingStringTableData creates a stringtable from existing stringtable data.
 // stringdata is a single null-terminator separated string.
 // lookupTable is a slice of indexes to the start of each string in the stringdata
