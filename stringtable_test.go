@@ -128,3 +128,23 @@ func TestStringTable_Len(t *testing.T) {
 		t.Errorf("Unexpected length. Expected: 5, actual: %d", r)
 	}
 }
+
+func TestStringTable_All(t *testing.T) {
+	table := NewFromExistingStringTableData(texDataString, []int32{0, 99, 8})
+	var ids []int
+	var strs []string
+	for id, s := range table.All() {
+		ids = append(ids, id)
+		strs = append(strs, s)
+	}
+	if !reflect.DeepEqual(ids, []int{0, 2}) || !reflect.DeepEqual(strs, []string{"foo", "baz"}) {
+		t.Errorf("Unexpected iteration. Expected: [0 2] [foo baz], actual: %v %v", ids, strs)
+	}
+
+	for id := range table.All() {
+		if id != 0 {
+			t.Errorf("Iteration continued after break. Expected: 0, actual: %d", id)
+		}
+		break
+	}
+}

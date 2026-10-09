@@ -2,6 +2,7 @@ package stringtable
 
 import (
 	"errors"
+	"iter"
 	"slices"
 	"strings"
 )
@@ -68,11 +69,7 @@ func (table *StringTable) AddString(s string) int {
 // Returns the stringID of the newly added string, or the existing one if found.
 // Matching is case-insensitive, so the existing string may differ in case from s
 func (table *StringTable) AddOrFindString(s string) int {
-	for i := 0; i < len(table.lookupTable); i++ {
-		existing, err := table.stringAt(i)
-		if err != nil {
-			continue
-		}
+	for i, existing := range table.All() {
 		if strings.EqualFold(s, existing) {
 			return i
 		}
@@ -84,6 +81,22 @@ func (table *StringTable) AddOrFindString(s string) int {
 // Len returns the number of strings in the table
 func (table *StringTable) Len() int {
 	return len(table.lookupTable)
+}
+
+// All returns an iterator over each stringID and its string. Entries that
+// reference out of bounds string data are skipped
+func (table *StringTable) All() iter.Seq2[int, string] {
+	return func(yield func(int, string) bool) {
+		for i := range table.lookupTable {
+			s, err := table.stringAt(i)
+			if err != nil {
+				continue
+			}
+			if !yield(i, s) {
+				return
+			}
+		}
+	}
 }
 
 // NewFromExistingStringTableData creates a stringtable from existing stringtable data.
