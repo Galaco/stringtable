@@ -1,3 +1,6 @@
+// Package stringtable implements the indexed string tables used by Valve's
+// Source engine, such as the TexDataStringData and TexDataStringTable BSP
+// lumps. A table is not safe for concurrent use.
 package stringtable
 
 import (
