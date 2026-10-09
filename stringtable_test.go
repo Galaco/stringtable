@@ -15,7 +15,7 @@ var texDataData = []int32{
 }
 
 func TestNewTable(t *testing.T) {
-	expected := StringTable{}
+	expected := Table{}
 	actual := *NewFromExistingStringTableData(texDataString, texDataData)
 	if reflect.TypeOf(actual) != reflect.TypeOf(expected) {
 		t.Errorf("Unexpected type. Expected: %s, actual: %s", reflect.TypeOf(expected), reflect.TypeOf(actual))
@@ -31,7 +31,7 @@ func TestNewFromExistingStringTableData_CopiesLookupTable(t *testing.T) {
 	}
 }
 
-func TestStringTable_AddOrFindString(t *testing.T) {
+func TestTable_AddOrFindString(t *testing.T) {
 	table := NewFromExistingStringTableData(texDataString, texDataData)
 	if r := table.AddOrFindString("baz"); r != 2 {
 		t.Errorf("Failed to find string. Expected: 2, actual: %d", r)
@@ -46,7 +46,7 @@ func TestStringTable_AddOrFindString(t *testing.T) {
 	}
 }
 
-func TestStringTable_AddOrFindString_Empty(t *testing.T) {
+func TestTable_AddOrFindString_Empty(t *testing.T) {
 	table := NewFromExistingStringTableData("\x00foo\x00", []int32{0, 1})
 	if r := table.AddOrFindString(""); r != 0 {
 		t.Errorf("Failed to find empty string. Expected: 0, actual: %d", r)
@@ -59,8 +59,8 @@ func TestStringTable_AddOrFindString_Empty(t *testing.T) {
 	}
 }
 
-func TestStringTable_AddString(t *testing.T) {
-	tables := map[string]*StringTable{
+func TestTable_AddString(t *testing.T) {
+	tables := map[string]*Table{
 		"new":                  New(),
 		"unterminated data":    NewFromExistingStringTableData(texDataString, texDataData),
 		"null terminated data": NewFromExistingStringTableData(texDataString+"\x00", texDataData),
@@ -84,7 +84,7 @@ func TestStringTable_AddString(t *testing.T) {
 	}
 }
 
-func TestStringTable_FindString(t *testing.T) {
+func TestTable_FindString(t *testing.T) {
 	table := NewFromExistingStringTableData(texDataString, texDataData)
 	if r, _ := table.FindString(0); r != "foo" {
 		t.Errorf("Failed to get string. Expected: foo, actual: %s", r)
@@ -101,7 +101,7 @@ func TestStringTable_FindString(t *testing.T) {
 	}
 }
 
-func TestStringTable_CorruptedLookupTable(t *testing.T) {
+func TestTable_CorruptedLookupTable(t *testing.T) {
 	for _, offset := range []int32{-1, 4, 99} {
 		table := NewFromExistingStringTableData("foo\x00", []int32{offset})
 		if r, err := table.FindString(0); r != "" || !errors.Is(err, ErrCorruptedStringTableData) {
@@ -113,7 +113,7 @@ func TestStringTable_CorruptedLookupTable(t *testing.T) {
 	}
 }
 
-func TestStringTable_Len(t *testing.T) {
+func TestTable_Len(t *testing.T) {
 	if r := New().Len(); r != 0 {
 		t.Errorf("Unexpected length. Expected: 0, actual: %d", r)
 	}
@@ -129,7 +129,7 @@ func TestStringTable_Len(t *testing.T) {
 	}
 }
 
-func TestStringTable_All(t *testing.T) {
+func TestTable_All(t *testing.T) {
 	table := NewFromExistingStringTableData(texDataString, []int32{0, 99, 8})
 	var ids []int
 	var strs []string
@@ -149,7 +149,7 @@ func TestStringTable_All(t *testing.T) {
 	}
 }
 
-func TestStringTable_DataAndLookupTable(t *testing.T) {
+func TestTable_DataAndLookupTable(t *testing.T) {
 	table := NewFromExistingStringTableData(texDataString, texDataData)
 	table.AddString("newstring")
 

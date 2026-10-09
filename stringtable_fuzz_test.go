@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func FuzzStringTable(f *testing.F) {
+func FuzzTable(f *testing.F) {
 	f.Add(texDataString, int32(0), int32(4), "foo")
 	f.Add(texDataString+"\x00", int32(12), int32(-1), "")
 	f.Fuzz(func(t *testing.T, data string, offset1, offset2 int32, s string) {
