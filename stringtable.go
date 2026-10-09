@@ -45,10 +45,7 @@ func (table *StringTable) stringAt(stringID int) (string, error) {
 	if offset < 0 || offset >= len(table.data) {
 		return "", ErrorCorruptedStringTableData
 	}
-	s := table.data[offset:]
-	if end := strings.Index(s, stringTableNullTerminator); end != -1 {
-		s = s[:end]
-	}
+	s, _, _ := strings.Cut(table.data[offset:], stringTableNullTerminator)
 	return s, nil
 }
 
