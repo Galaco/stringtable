@@ -16,10 +16,17 @@ const (
 )
 
 var (
-	// ErrorStringIdOutOfBounds occurs when a provided lookup index does not exist
-	ErrorStringIdOutOfBounds = errors.New("string id is out of stringtable bounds")
-	// ErrorCorruptedStringTableData occurs when the underlying string data mismatches with the lookup table
-	ErrorCorruptedStringTableData = errors.New("lookup table includes out of bounds references")
+	// ErrStringIDOutOfBounds occurs when a provided lookup index does not exist
+	ErrStringIDOutOfBounds = errors.New("string id is out of stringtable bounds")
+	// ErrCorruptedStringTableData occurs when the underlying string data mismatches with the lookup table
+	ErrCorruptedStringTableData = errors.New("lookup table includes out of bounds references")
+)
+
+var (
+	// Deprecated: Use ErrStringIDOutOfBounds.
+	ErrorStringIdOutOfBounds = ErrStringIDOutOfBounds //lint:ignore ST1003 kept for compatibility
+	// Deprecated: Use ErrCorruptedStringTableData.
+	ErrorCorruptedStringTableData = ErrCorruptedStringTableData
 )
 
 // StringTable is a string storage object. It consists of a single
@@ -38,7 +45,7 @@ type StringTable struct {
 func (table *StringTable) FindString(stringID int) (string, error) {
 	// Ensure that we can't go out of bounds
 	if stringID >= len(table.lookupTable) || stringID < 0 {
-		return "", ErrorStringIdOutOfBounds
+		return "", ErrStringIDOutOfBounds
 	}
 	return table.stringAt(stringID)
 }
@@ -48,7 +55,7 @@ func (table *StringTable) FindString(stringID int) (string, error) {
 func (table *StringTable) stringAt(stringID int) (string, error) {
 	offset := int(table.lookupTable[stringID])
 	if offset < 0 || offset >= len(table.data) {
-		return "", ErrorCorruptedStringTableData
+		return "", ErrCorruptedStringTableData
 	}
 	s, _, _ := strings.Cut(table.data[offset:], stringTableNullTerminator)
 	return s, nil

@@ -95,7 +95,7 @@ func TestStringTable_FindString(t *testing.T) {
 	}
 
 	for _, id := range []int{999, -1} {
-		if r, err := table.FindString(id); r != "" || !errors.Is(err, ErrorStringIdOutOfBounds) {
+		if r, err := table.FindString(id); r != "" || !errors.Is(err, ErrStringIDOutOfBounds) {
 			t.Errorf("Expected out of bounds error for id %d. Actual: %q, err: %v", id, r, err)
 		}
 	}
@@ -104,7 +104,7 @@ func TestStringTable_FindString(t *testing.T) {
 func TestStringTable_CorruptedLookupTable(t *testing.T) {
 	for _, offset := range []int32{-1, 4, 99} {
 		table := NewFromExistingStringTableData("foo\x00", []int32{offset})
-		if r, err := table.FindString(0); r != "" || !errors.Is(err, ErrorCorruptedStringTableData) {
+		if r, err := table.FindString(0); r != "" || !errors.Is(err, ErrCorruptedStringTableData) {
 			t.Errorf("Expected corrupted data error for offset %d. Actual: %q, err: %v", offset, r, err)
 		}
 		if r := table.AddOrFindString("foo"); r != 1 {
