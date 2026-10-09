@@ -99,6 +99,18 @@ func (table *StringTable) All() iter.Seq2[int, string] {
 	}
 }
 
+// Data returns the null-terminator separated string data, as stored in a
+// TexDataStringData lump
+func (table *StringTable) Data() string {
+	return table.data
+}
+
+// LookupTable returns a copy of the indexes to the start of each string in
+// Data, as stored in a TexDataStringTable lump
+func (table *StringTable) LookupTable() []int32 {
+	return slices.Clone(table.lookupTable)
+}
+
 // NewFromExistingStringTableData creates a stringtable from existing stringtable data.
 // stringdata is a single null-terminator separated string.
 // lookupTable is a slice of indexes to the start of each string in the stringdata

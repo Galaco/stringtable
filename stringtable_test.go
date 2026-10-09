@@ -148,3 +148,20 @@ func TestStringTable_All(t *testing.T) {
 		break
 	}
 }
+
+func TestStringTable_DataAndLookupTable(t *testing.T) {
+	table := NewFromExistingStringTableData(texDataString, texDataData)
+	table.AddString("newstring")
+
+	rebuilt := NewFromExistingStringTableData(table.Data(), table.LookupTable())
+	for id, s := range table.All() {
+		if r, err := rebuilt.FindString(id); err != nil || r != s {
+			t.Errorf("Failed to get rebuilt string. Expected: %q, actual: %q, err: %v", s, r, err)
+		}
+	}
+
+	table.LookupTable()[0] = 99
+	if r, _ := table.FindString(0); r != "foo" {
+		t.Errorf("Lookup table was modified through returned slice. Expected: foo, actual: %q", r)
+	}
+}
