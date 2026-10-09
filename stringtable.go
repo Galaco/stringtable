@@ -21,7 +21,7 @@ var (
 // string that is itself a collection of null-separated strings, as
 // well as a lookup table that stores indexes to the start of each stored
 // string.
-// The purpose is to be able to reference a string by a simple 
+// The purpose is to be able to reference a string by a simple
 // incremental index, regardless of the underlying structure of the string data
 type StringTable struct {
 	data        string
@@ -45,7 +45,7 @@ func (table *StringTable) FindString(stringID int) (string, error) {
 	return strings.Split(table.data[table.lookupTable[stringID]:], stringTableNullTerminator)[0], nil
 }
 
-// AddString adds a new string to the table and returns 
+// AddString adds a new string to the table and returns
 // its lookup index
 func (table *StringTable) AddString(s string) int {
 	// @TODO validate this
