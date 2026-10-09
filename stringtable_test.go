@@ -14,11 +14,10 @@ var texDataData = []int32{
 	12,
 }
 
-func TestNewTable(t *testing.T) {
-	expected := Table{}
-	actual := *FromData(texDataString, texDataData)
-	if reflect.TypeOf(actual) != reflect.TypeOf(expected) {
-		t.Errorf("Unexpected type. Expected: %s, actual: %s", reflect.TypeOf(expected), reflect.TypeOf(actual))
+func TestNewFromExistingStringTableData(t *testing.T) {
+	table := NewFromExistingStringTableData(texDataString, texDataData)
+	if r, err := table.FindString(1); err != nil || r != "bar" {
+		t.Errorf("Failed to get string. Expected: bar, actual: %q, err: %v", r, err)
 	}
 }
 
