@@ -67,7 +67,8 @@ func (table *StringTable) AddString(s string) int {
 }
 
 // AddOrFindString adds a new string to the Table, unless it exists
-// Returns the stringID of the newly added string, or the existing one if found
+// Returns the stringID of the newly added string, or the existing one if found.
+// Matching is case-insensitive, so the existing string may differ in case from s
 func (table *StringTable) AddOrFindString(s string) int {
 	for i := 0; i < len(table.lookupTable); i++ {
 		existing, err := table.stringAt(i)
