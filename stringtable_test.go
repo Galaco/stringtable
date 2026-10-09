@@ -22,6 +22,15 @@ func TestNewTable(t *testing.T) {
 	}
 }
 
+func TestNewFromExistingStringTableData_CopiesLookupTable(t *testing.T) {
+	lookupTable := make([]int32, 1, 2)
+	table := NewFromExistingStringTableData("foo\x00", lookupTable)
+	table.AddString("bar")
+	if r := lookupTable[:2][1]; r != 0 {
+		t.Errorf("Caller's lookup table was modified. Expected: 0, actual: %d", r)
+	}
+}
+
 func TestStringTable_AddOrFindString(t *testing.T) {
 	table := NewFromExistingStringTableData(texDataString, texDataData)
 	if r := table.AddOrFindString("baz"); r != 2 {

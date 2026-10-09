@@ -88,8 +88,9 @@ func (table *StringTable) AddOrFindString(s string) int {
 // string.
 func NewFromExistingStringTableData(stringdata string, lookupTable []int32) *StringTable {
 	return &StringTable{
-		data:        stringdata,
-		lookupTable: lookupTable,
+		data: stringdata,
+		// Copy so that adding strings never writes to the caller's slice
+		lookupTable: append([]int32(nil), lookupTable...),
 	}
 }
 
