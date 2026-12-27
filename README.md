@@ -1,6 +1,6 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/galaco/stringtable.svg)](https://pkg.go.dev/github.com/galaco/stringtable)
-[![CI](https://github.com/galaco/stringtable/actions/workflows/ci.yml/badge.svg)](https://github.com/galaco/stringtable/actions/workflows/ci.yml)
 [![Go report card](https://goreportcard.com/badge/github.com/galaco/stringtable)](https://goreportcard.com/report/github.com/galaco/stringtable)
+[![CI](https://github.com/galaco/stringtable/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/galaco/stringtable/actions/workflows/ci.yml)
 
 # Stringtable
 
